@@ -1,0 +1,17 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+# Java build output
+out/
+test-out/
+*.class
+sources.txt
+test-sources.txt
+# Local user data
+data/
+exports/
+*.dat
+*.bak
+*.log
+.env
+.env.*
