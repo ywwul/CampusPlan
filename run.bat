@@ -31,6 +31,7 @@ javac -encoding UTF-8 -d out @sources.txt
 rem 编译为UTF-8的.class输出到out目录
 if errorlevel 1 (
     echo.
+    rem 换行
     echo 编译失败，请检查上面的错误信息。
     pause
     exit /b 1
