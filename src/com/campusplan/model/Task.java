@@ -15,7 +15,7 @@ public abstract class Task implements Exportable, Serializable {
     public static final int MIN_PRIORITY = 1;
     public static final int MAX_PRIORITY = 3;
     public static final DateTimeFormatter DEADLINE_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");//截至时间格式
 
     private String taskId;
     private String title;
@@ -27,7 +27,7 @@ public abstract class Task implements Exportable, Serializable {
     protected Task(String title, String courseId, LocalDateTime deadline,
                    int priority) {
         setTitle(title);
-        setCourseId(courseId);
+        setCourseId(courseId); //所属课程
         setDeadline(deadline);
         setPriority(priority);
         this.done = false;

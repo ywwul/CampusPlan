@@ -13,10 +13,10 @@ import java.util.List;
  */
 public class TaskService {
     private final List<Task> tasks;
-    private final DataRepository repository;
+    private final DataRepository repository;//持久化仓库
 
-    public TaskService(List<Task> tasks, DataRepository repository) {
-        this.tasks = new ArrayList<>(tasks);
+    public TaskService(List<Task> tasks, DataRepository repository) {//外部传入
+        this.tasks = new ArrayList<>(tasks);//复制一份内存中的task
         this.repository = repository;
     }
 
@@ -25,7 +25,7 @@ public class TaskService {
      */
     public synchronized void addTask(Task task) throws DataAccessException {
         if (task.getTaskId() == null || task.getTaskId().trim().isEmpty()) {
-            task.setTaskId(nextTaskId());
+            task.setTaskId(nextTaskId());//编号为空自动生成
         }
         if (findTask(task.getTaskId()) != null) {
             throw new IllegalArgumentException(
@@ -35,7 +35,7 @@ public class TaskService {
         try {
             repository.saveTasks(tasks);
         } catch (DataAccessException e) {
-            tasks.remove(task);
+            tasks.remove(task);//失败则回滚
             throw e;
         }
     }
@@ -55,11 +55,11 @@ public class TaskService {
             repository.saveTasks(tasks);
         } catch (DataAccessException e) {
             task.setDone(oldDone);
-            throw e;
+            throw e;//回滚
         }
     }
 
-    public synchronized void deleteTask(String taskId) throws DataAccessException {
+    public synchronized void deleteTask(String taskId) throws DataAccessException {//删除任务
         int index = indexOf(taskId);
         if (index < 0) {
             throw new IllegalArgumentException("任务不存在：" + taskId);
@@ -159,6 +159,10 @@ public class TaskService {
         return count;
     }
 
+    /**
+     *  生成下一个编号
+     * @return
+     */
     private String nextTaskId() {
         int max = 0;
         for (Task task : tasks) {

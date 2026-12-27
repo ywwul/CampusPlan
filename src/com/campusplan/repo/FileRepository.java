@@ -27,7 +27,7 @@ public class FileRepository implements DataRepository {
     }
 
     @Override
-    public List<Course> loadCourses() throws DataAccessException {
+    public List<Course> loadCourses() throws DataAccessException {//加载并检验类型
         List<Course> result = new ArrayList<>();
         // 逐个检查元素，避免把错误的文件当作课程数据使用。
         for (Object item : readList()) {
@@ -59,10 +59,10 @@ public class FileRepository implements DataRepository {
 
     @Override
     public void saveTasks(List<Task> data) throws DataAccessException {
-        writeList(new ArrayList<>(data));
+        writeList(new ArrayList<>(data));//防御性拷贝
     }
 
-    // 问号表示文件中的元素类型还不确定，具体类型由上面的读取方法检查。
+    // 问号表示文件中的元素类型还不确定，具体类型由上面的读取方法检查（Ai）反序列化读文件
     private List<?> readList() throws DataAccessException {
         if (Files.notExists(file)) {
             return new ArrayList<>();
@@ -79,6 +79,7 @@ public class FileRepository implements DataRepository {
         }
     }
 
+    //序列化写文件
     private void writeList(List<?> data) throws DataAccessException {
         try {
             if (file.getParent() != null) {

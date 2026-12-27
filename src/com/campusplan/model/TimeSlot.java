@@ -1,7 +1,7 @@
 package com.campusplan.model;
 
 import java.io.Serializable;
-import java.util.Objects;
+import java.util.Objects; //导入Object工具类
 
 /**
  * 时间段：星期几 + 从第几节到第几节。
@@ -13,7 +13,7 @@ public class TimeSlot implements Serializable {
     public static final int MIN_DAY = 1;
     public static final int MAX_DAY = 7;
     public static final int MIN_PERIOD = 1;
-    public static final int MAX_PERIOD = 6;
+    public static final int MAX_PERIOD = 6; //节次范围1~6
 
     private static final String[] DAY_LABELS =
             {"", "周一", "周二", "周三", "周四", "周五", "周六", "周日"};
@@ -22,8 +22,8 @@ public class TimeSlot implements Serializable {
     private final int startPeriod;
     private final int endPeriod;
 
-    public TimeSlot(int dayOfWeek, int startPeriod, int endPeriod) {
-        validateDay(dayOfWeek);
+    public TimeSlot(int dayOfWeek, int startPeriod, int endPeriod) { //构造时先集中校验，否则构造
+        validateDay(dayOfWeek);//校验星期是否合法
         validatePeriod(startPeriod, "开始节");
         validatePeriod(endPeriod, "结束节");
         if (startPeriod > endPeriod) {
@@ -39,7 +39,7 @@ public class TimeSlot implements Serializable {
      * 两个时间段是否重叠。
      * 先比较星期；同一天再看节次区间是否相交。
      */
-    public boolean overlaps(TimeSlot other) {
+    public boolean overlaps(TimeSlot other) {//判断是否重叠
         if (other == null) {
             return false;
         }
@@ -47,7 +47,7 @@ public class TimeSlot implements Serializable {
             return false;
         }
         return this.startPeriod <= other.endPeriod
-                && other.startPeriod <= this.endPeriod;
+                && other.startPeriod <= this.endPeriod;//区间检测
     }
 
     public int getDayOfWeek() {
@@ -68,7 +68,7 @@ public class TimeSlot implements Serializable {
 
     public int getPeriodCount() {
         return endPeriod - startPeriod + 1;
-    }
+    }//算节数
 
     private static void validateDay(int dayOfWeek) {
         if (dayOfWeek < MIN_DAY || dayOfWeek > MAX_DAY) {
@@ -105,5 +105,5 @@ public class TimeSlot implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(dayOfWeek, startPeriod, endPeriod);
-    }
+    }//返回一个hash值
 }

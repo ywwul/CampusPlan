@@ -9,13 +9,13 @@ import java.util.Set;
  * 同一任务同一级别只提醒一次；提醒通过 ReminderListener 回调界面。
  */
 public class ReminderService {
-    private final TaskService taskService;
+    private final TaskService taskService; //取未完成任务
     private final ReminderListener listener;
-    private static final int INTERVAL_MS = 30000;
-    private final Set<String> fired = new HashSet<>();
+    private static final int INTERVAL_MS = 30000; //扫描间隔
+    private final Set<String> fired = new HashSet<>(); //记录已经提醒过的key
     private Thread worker;
 
-    public ReminderService(TaskService taskService, ReminderListener listener) {
+    public ReminderService(TaskService taskService, ReminderListener listener) {//服务和监听器从外部传入，便于测试和解耦
         this.taskService = taskService;
         this.listener = listener;
     }
@@ -30,14 +30,14 @@ public class ReminderService {
             public void run() {
                 scanLoop();
             }
-        }, "CampusPlan-Reminder");
+        }, "CampusPlan-Reminder");//创建新线程，名为<-,执行scanLoop()
         worker.start();
     }
 
     private void scanLoop() {
-        while (!Thread.currentThread().isInterrupted()) {
-            long startTime = System.currentTimeMillis();
-            check();
+        while (!Thread.currentThread().isInterrupted()) {//如果未被中断
+            long startTime = System.currentTimeMillis();//记录开始时间
+            check();//扫描
             // 扣除本轮扫描时间，让两次扫描的开始时间尽量相隔 30 秒。
             long elapsed = System.currentTimeMillis() - startTime;
             try {
@@ -51,7 +51,7 @@ public class ReminderService {
 
     public synchronized void stop() {
         if (worker != null) {
-            worker.interrupt();
+            worker.interrupt();//唤醒 sleep 中的线程，让它从 scanLoop 退出
             worker = null;
         }
     }
@@ -73,8 +73,8 @@ public class ReminderService {
                 }
                 // HashSet.add 只有在首次加入这个编号和级别时才返回 true。
                 String key = task.getTaskId() + ":" + level;
-                if (fired.add(key)) {
-                    listener.onReminder(task, minutes);
+                if (fired.add(key)) { //首次加入时返回true
+                    listener.onReminder(task, minutes);//首次加入时调用提醒
                 }
             }
         } catch (RuntimeException e) {

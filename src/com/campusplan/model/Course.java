@@ -1,24 +1,24 @@
 package com.campusplan.model;
 
-import com.campusplan.util.CsvUtil;
-import java.io.Serializable;
-import java.util.Locale;
+import com.campusplan.util.CsvUtil;//转义
+import java.io.Serializable; //导入 Serializable 接口
+import java.util.Locale; //导入 Locale 类
 
 /**
  * 课程实体：保存一门课的名称、教师、教室、时间段、周次与单双周。
  */
-public class Course implements Comparable<Course>, Exportable, Serializable {
-    private static final long serialVersionUID = 1L;
+public class Course implements Comparable<Course>, Exportable, Serializable { //支持自然排序，可转成csv，可序列化
+    private static final long serialVersionUID = 1L;//序列化版本号
 
-    private String courseId;
-    private String name;
+    private String courseId; //编号
+    private String name; //课程名
     private String teacher;
     private String classroom;
     private TimeSlot slot;
     private int startWeek;
     private int endWeek;
-    private WeekType weekType;
-    private double credit;
+    private WeekType weekType; //周类型 单/双/全
+    private double credit; //学分
 
     public Course(String courseId, String name, String teacher, String classroom,
                   TimeSlot slot, int startWeek, int endWeek, WeekType weekType,
@@ -43,7 +43,7 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
     public String getWeekRangeLabel() {
         String range = startWeek + "-" + endWeek + "周";
         return weekType == WeekType.ALL ? range : range + "（" + weekType.getLabel() + "）";
-    }
+    }//1-16周 或者是 1-16周（单/双）
 
     public String getCourseId() {
         return courseId;
@@ -61,7 +61,7 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
     }
 
     public void setName(String name) {
-        if (name == null || name.trim().isEmpty()) {
+        if (name == null || name.trim().isEmpty()) { //null || 去掉首位空白字符为空
             throw new IllegalArgumentException("课程名称不能为空");
         }
         this.name = name.trim();
@@ -105,7 +105,7 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
     /**
      * 设置周次区间，并要求 1 <= startWeek <= endWeek <= 20。
      */
-    public void setWeeks(int startWeek, int endWeek) {
+    public void setWeeks(int startWeek, int endWeek) {//依旧检查+设置
         if (startWeek < 1 || startWeek > Semester.TOTAL_WEEKS) {
             throw new IllegalArgumentException(
                     "起始周必须在 1-" + Semester.TOTAL_WEEKS + " 之间：" + startWeek);
@@ -149,7 +149,7 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
      */
     @Override
     public int compareTo(Course other) {
-        int r = Integer.compare(this.slot.getDayOfWeek(),
+        int r = Integer.compare(this.slot.getDayOfWeek(), //x<y返回-1 balabala..
                 other.slot.getDayOfWeek());
         if (r != 0) {
             return r;
@@ -163,7 +163,7 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
     }
 
     @Override
-    public String toCsv() {
+    public String toCsv() { //导出为CSV行
         return CsvUtil.escape(courseId) + ","
                 + CsvUtil.escape(name) + ","
                 + CsvUtil.escape(teacher) + ","
@@ -179,5 +179,5 @@ public class Course implements Comparable<Course>, Exportable, Serializable {
     @Override
     public String toString() {
         return courseId + " " + name;
-    }
+    } //编号 名称 用于周课表
 }

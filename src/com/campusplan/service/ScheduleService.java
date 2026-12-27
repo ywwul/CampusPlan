@@ -18,7 +18,7 @@ public class ScheduleService {
 
     public ScheduleService(List<Course> courses,
                            DataRepository repository) {
-        this.courses = new ArrayList<>(courses);
+        this.courses = new ArrayList<>(courses);//依赖注入仓库
         this.repository = repository;
     }
 
@@ -43,7 +43,7 @@ public class ScheduleService {
         try {
             repository.saveCourses(courses);
         } catch (DataAccessException e) {
-            courses.remove(course);
+            courses.remove(course);//回滚呐
             throw e;
         }
     }
@@ -54,13 +54,13 @@ public class ScheduleService {
     public void updateCourse(Course course) throws ConflictException,
             DataAccessException {
         int index = indexOf(course.getCourseId());
-        if (index < 0) {
+        if (index < 0) {//先找
             throw new IllegalArgumentException(
                     "课程不存在：" + course.getCourseId());
         }
         for (int i = 0; i < courses.size(); i++) {
             if (i == index) {
-                continue;
+                continue;//跳过自己
             }
             Course old = courses.get(i);
             if (old.getCourseId().equals(course.getCourseId())) {
