@@ -34,6 +34,8 @@ public class UiPanelSmokeTest {
                 new TimeSlot(1, 1, 2), 1, 16, WeekType.ODD, 4.0));
         schedule.addCourse(new Course("C002", "大学英语", "李老师", "B202",
                 new TimeSlot(1, 1, 2), 1, 16, WeekType.EVEN, 2.0));
+        schedule.addCourse(new Course("N001", "晚课", "王老师", "C305",
+                new TimeSlot(5, 10, 12), 1, 20, WeekType.ALL, 2.0));
         tasks.addTask(new HomeworkTask("高数作业", "C001",
                 LocalDateTime.now().plusHours(2), 3, 2));
 

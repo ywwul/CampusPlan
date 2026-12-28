@@ -57,6 +57,11 @@ public class ServiceSmokeTest {
     }
 
     private static void testTimeAndValidation() throws Exception {
+        check(new TimeSlot(1, 1, 12).getPeriodCount() == 12, "全天应有 12 节");
+        expectThrows(IllegalArgumentException.class,
+                () -> new TimeSlot(1, 0, 1), "不能从第 0 节开始");
+        expectThrows(IllegalArgumentException.class,
+                () -> new TimeSlot(1, 12, 13), "不能排到第 13 节");
         check(WeekType.ALL.matches(2) && WeekType.ODD.matches(3)
                 && !WeekType.ODD.matches(4) && WeekType.EVEN.matches(4),
                 "WeekType.matches");
@@ -137,6 +142,17 @@ public class ServiceSmokeTest {
         check(reloaded.findCourse("C001") != null
                         && "张老师".equals(reloaded.findCourse("C001").getTeacher()),
                 "课程持久化内容");
+
+        // 第 12 节也要参与冲突检测、课时统计和文件保存。
+        int before = service.totalPeriods(1);
+        service.addCourse(course("N001", "晚课", 5, 10, 12, 1, 1, WeekType.ALL));
+        check(service.totalPeriods(1) == before + 3, "第 10-12 节增加 3 课时");
+        expectThrows(ConflictException.class,
+                () -> service.addCourse(course("N002", "重叠课程", 5, 12, 12,
+                        1, 1, WeekType.ALL)), "第 12 节重叠");
+        ScheduleService saved = new ScheduleService(repository.loadCourses(), repository);
+        check(saved.findCourse("N001").getSlot().getEndPeriod() == 12,
+                "重读后保留第 12 节");
     }
 
     private static void testTaskService(Path tempDir) throws Exception {

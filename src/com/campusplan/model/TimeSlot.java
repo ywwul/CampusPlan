@@ -13,7 +13,7 @@ public class TimeSlot implements Serializable {
     public static final int MIN_DAY = 1;
     public static final int MAX_DAY = 7;
     public static final int MIN_PERIOD = 1;
-    public static final int MAX_PERIOD = 6; //节次范围1~6
+    public static final int MAX_PERIOD = 12; // 每天最多安排 12 节课
 
     private static final String[] DAY_LABELS =
             {"", "周一", "周二", "周三", "周四", "周五", "周六", "周日"};

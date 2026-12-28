@@ -70,14 +70,14 @@ public class SchedulePanel extends JPanel {
         Object[] columns = new Object[8];
         columns[0] = "节次";
         System.arraycopy(WEEKDAYS, 0, columns, 1, WEEKDAYS.length);
-        model = new DefaultTableModel(columns, 6) {
+        model = new DefaultTableModel(columns, TimeSlot.MAX_PERIOD) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
         table = new JTable(model);
-        table.setRowHeight(48);
+        table.setRowHeight(40); // 每格显示课程和教室两行，窗口较小时可滚动
         table.setRowSelectionAllowed(false);
         table.setCellSelectionEnabled(false);
         table.getTableHeader().setReorderingAllowed(false);
@@ -91,13 +91,13 @@ public class SchedulePanel extends JPanel {
     }
 
     /**
-     * 重新读取指定周次的课程并重建 6×7 的课表网格。
+     * 重新读取指定周次的课程并按实际行数刷新课表网格。
      */
     public void refresh() {
         int week = (Integer) weekSpinner.getValue();
         List<Course> courses = scheduleService.getWeekSchedule(week);
 
-        for (int row = 0; row < 6; row++) {
+        for (int row = 0; row < model.getRowCount(); row++) {
             model.setValueAt("第" + (row + 1) + "节", row, 0);
             for (int day = 1; day <= 7; day++) {
                 model.setValueAt("", row, day);

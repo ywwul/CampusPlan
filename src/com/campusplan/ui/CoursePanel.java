@@ -70,8 +70,9 @@ public class CoursePanel extends JPanel {
         addField(form, "教室：", classroomField);
         addField(form, "星期：", dayCombo);
         addField(form, "周类型：", weekTypeCombo);
-        addField(form, "开始节：", startPeriodField);
-        addField(form, "结束节：", endPeriodField);
+        String range = "（" + TimeSlot.MIN_PERIOD + "-" + TimeSlot.MAX_PERIOD + "）：";
+        addField(form, "开始节" + range, startPeriodField);
+        addField(form, "结束节" + range, endPeriodField);
         addField(form, "起始周：", startWeekField);
         addField(form, "结束周：", endWeekField);
         addField(form, "学分：", creditField);
